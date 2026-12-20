@@ -73,7 +73,7 @@ class MainActivity : AppCompatActivity() {
     private val backend by lazy { GoBackend(applicationContext) }
 
     private val profiles = mutableListOf<Profile>()
-    private var current: Profile? = null
+    private var currentProfile: Profile? = null
     private var connected = false
 
     private lateinit var root: FrameLayout
@@ -220,7 +220,7 @@ class MainActivity : AppCompatActivity() {
                     toast(getString(R.string.vpn_error, err.message ?: err.javaClass.simpleName))
                 } else {
                     connected = true
-                    current = p
+                    currentProfile = p
                     showWeb(p)
                 }
             }
@@ -232,7 +232,7 @@ class MainActivity : AppCompatActivity() {
             runCatching { backend.setState(tunnel, Tunnel.State.DOWN, null) }
             runOnUiThread {
                 connected = false
-                current = null
+                currentProfile = null
                 showList()
             }
         }
@@ -304,7 +304,7 @@ class MainActivity : AppCompatActivity() {
             setOnClickListener { connect(p) }
             setOnLongClickListener { profileMenu(p); true }
         }
-        row.addView(View(this).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(if (current == p) ok else mut) } },
+        row.addView(View(this).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(if (currentProfile == p) ok else mut) } },
             LinearLayout.LayoutParams(dp(10), dp(10)).apply { marginEnd = dp(12) })
         row.addView(TextView(this).apply {
             text = p.name; setTextColor(txt); textSize = 17f
