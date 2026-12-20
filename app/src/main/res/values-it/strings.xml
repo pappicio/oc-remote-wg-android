@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">OC Remote WG</string>
+    <string name="profiles">Stampanti</string>
+    <string name="no_profiles">Nessuna stampante. Aggiungila col QR della pagina OC WireGuard (http://IP-SoC:8792 → utente → QR).</string>
+    <string name="scan_qr">Scansiona QR</string>
+    <string name="qr_image">QR da immagine</string>
+    <string name="import_conf">Importa file .conf</string>
+    <string name="paste_conf">Incolla configurazione</string>
+    <string name="name_title">Nome della stampante</string>
+    <string name="default_name">Creator 5</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Annulla</string>
+    <string name="rename">Rinomina</string>
+    <string name="delete">Elimina</string>
+    <string name="delete_q">Eliminare \"%1$s\"?</string>
+    <string name="not_wg">Questa non è una configurazione WireGuard.</string>
+    <string name="no_qr">Nessun QR trovato nell\'immagine.</string>
+    <string name="connecting">Connessione a %1$s…</string>
+    <string name="vpn_denied">Permesso VPN negato.</string>
+    <string name="vpn_error">Errore VPN: %1$s</string>
+    <string name="disconnect">Disconnetti</string>
+    <string name="home">Home</string>
+    <string name="page_error">La stampante non risponde. Controlla che la VPN sia su e la stampante accesa.</string>
+    <string name="retry">Riprova</string>
+    <string name="tap_hint">Tocca per collegarti · tieni premuto per rinominare o eliminare</string>
+</resources>

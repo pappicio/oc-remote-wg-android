@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">OC Remote WG</string>
+    <string name="profiles">Printers</string>
+    <string name="no_profiles">No printer yet. Add one with the QR code from the OC WireGuard page (http://SoC-IP:8792 → user → QR).</string>
+    <string name="scan_qr">Scan QR code</string>
+    <string name="qr_image">QR from image</string>
+    <string name="import_conf">Import .conf file</string>
+    <string name="paste_conf">Paste configuration</string>
+    <string name="name_title">Printer name</string>
+    <string name="default_name">Creator 5</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="rename">Rename</string>
+    <string name="delete">Delete</string>
+    <string name="delete_q">Delete \"%1$s\"?</string>
+    <string name="not_wg">This is not a WireGuard configuration.</string>
+    <string name="no_qr">No QR code found in the image.</string>
+    <string name="connecting">Connecting to %1$s…</string>
+    <string name="vpn_denied">VPN permission denied.</string>
+    <string name="vpn_error">VPN error: %1$s</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="home">Home</string>
+    <string name="page_error">The printer does not answer. Check that the VPN is up and the printer is on.</string>
+    <string name="retry">Retry</string>
+    <string name="tap_hint">Tap to connect · long press to rename or delete</string>
+</resources>

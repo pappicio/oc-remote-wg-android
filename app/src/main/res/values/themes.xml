@@ -1,0 +1,10 @@
+<resources>
+    <style name="Theme.OcRemote" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorPrimary">#3FA7FF</item>
+        <item name="colorPrimaryDark">#121417</item>
+        <item name="colorAccent">#3FA7FF</item>
+        <item name="android:windowBackground">#121417</item>
+        <item name="android:statusBarColor">#121417</item>
+        <item name="android:navigationBarColor">#121417</item>
+    </style>
+</resources>

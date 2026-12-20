@@ -1,0 +1,9 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- shield with a lock -->
+    <path android:fillColor="#3FA7FF"
+        android:pathData="M54,26L32,35V50C32,64 41.4,76.9 54,80C66.6,76.9 76,64 76,50V35Z" />
+    <path android:fillColor="#121417"
+        android:pathData="M54,42C49.6,42 46,45.6 46,50V53H44V68H64V53H62V50C62,45.6 58.4,42 54,42ZM54,46C56.2,46 58,47.8 58,50V53H50V50C50,47.8 51.8,46 54,46Z" />
+</vector>
