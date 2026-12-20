@@ -11,8 +11,8 @@ android {
         applicationId = "it.pappicio.ocremote"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
     }
 
     // fixed key in the repo: every build has the same signature, so updates install over the old app

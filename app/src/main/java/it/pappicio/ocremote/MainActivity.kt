@@ -25,6 +25,7 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
@@ -44,6 +45,8 @@ import com.wireguard.android.backend.Tunnel
 import com.wireguard.config.Config
 import org.json.JSONArray
 import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
 import java.util.concurrent.Executors
 
 /**
@@ -209,22 +212,62 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun startTunnel(p: Profile) {
-        toast(getString(R.string.connecting, p.name))
+        showConnecting(p)
         io.execute {
             val err = runCatching {
                 val cfg = Config.parse(p.conf.byteInputStream())
                 backend.setState(tunnel, Tunnel.State.UP, cfg)
             }.exceptionOrNull()
-            runOnUiThread {
-                if (err != null) {
+            if (err != null) {
+                runOnUiThread {
                     toast(getString(R.string.vpn_error, err.message ?: err.javaClass.simpleName))
-                } else {
-                    connected = true
-                    currentProfile = p
-                    showWeb(p)
+                    showList()
                 }
+                return@execute
+            }
+            // the tunnel is "up" at once, but the first packets pass only after the handshake:
+            // wait until the printer page answers (max ~20 s), then open it
+            waitForPage(homeUrl(p))
+            runOnUiThread {
+                connected = true
+                currentProfile = p
+                showWeb(p)
             }
         }
+    }
+
+    private fun waitForPage(base: String) {
+        val end = System.currentTimeMillis() + 20_000
+        while (System.currentTimeMillis() < end) {
+            val ok = runCatching {
+                val c = URL(base + "api/me").openConnection() as HttpURLConnection
+                c.connectTimeout = 1500
+                c.readTimeout = 1500
+                c.useCaches = false
+                val code = c.responseCode
+                c.disconnect()
+                code in 200..499
+            }.getOrDefault(false)
+            if (ok) return
+            Thread.sleep(500)
+        }
+    }
+
+    private fun showConnecting(p: Profile) {
+        web?.let { it.stopLoading(); it.destroy() }
+        web = null
+        root.removeAllViews()
+        val col = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+        }
+        col.addView(ProgressBar(this))
+        col.addView(TextView(this).apply {
+            text = getString(R.string.connecting, p.name)
+            setTextColor(txt); textSize = 16f; gravity = Gravity.CENTER
+            setPadding(dp(24), dp(16), dp(24), 0)
+        })
+        root.addView(col, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     }
 
     private fun disconnect() {
@@ -356,8 +399,20 @@ class MainActivity : AppCompatActivity() {
         w.settings.domStorageEnabled = true
         w.settings.setSupportMultipleWindows(false) // target=_blank links (Mainsail) open here, Back returns
         w.webChromeClient = WebChromeClient()        // JavaScript confirm() dialogs (cancel print, reprint)
+        var retries = 0
         w.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView, url: String?) {
+                if (url != null && url.startsWith("http")) retries = 0
+            }
+
             override fun onReceivedError(view: WebView, req: WebResourceRequest, error: WebResourceError) {
+                if (req.isForMainFrame && retries < 5) {
+                    // network hiccup (handshake, 4G switch): try again quietly a few times
+                    retries++
+                    val url = req.url.toString()
+                    view.postDelayed({ if (web === view) view.loadUrl(url) }, 1500)
+                    return
+                }
                 if (req.isForMainFrame) {
                     val html = "<html><body style='background:#121417;color:#e6e8eb;font-family:sans-serif;padding:24px'>" +
                         "<p>${getString(R.string.page_error)}</p>" +
