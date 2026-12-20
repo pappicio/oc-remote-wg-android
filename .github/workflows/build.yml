@@ -13,21 +13,22 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
-
-      - uses: android-actions/setup-android@v3
 
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
+      # the Android SDK is already on the GitHub ubuntu runners (ANDROID_HOME)
       - name: Build
-        run: gradle --no-daemon :app:assembleRelease
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          gradle --no-daemon :app:assembleRelease
 
       - name: Rename APK
         run: |
