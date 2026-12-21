@@ -78,6 +78,9 @@ class MainActivity : AppCompatActivity() {
     private val profiles = mutableListOf<Profile>()
     private var currentProfile: Profile? = null
     private var connected = false
+    /** connection attempt in progress; bumped on every start/cancel so a stale attempt stops itself */
+    @Volatile private var attempt = 0
+    private var connecting = false
 
     private lateinit var root: FrameLayout
     private var web: WebView? = null
@@ -119,6 +122,7 @@ class MainActivity : AppCompatActivity() {
             override fun handleOnBackPressed() {
                 val w = web
                 when {
+                    connecting -> cancelConnect()
                     w != null && w.canGoBack() -> w.goBack()
                     w != null -> showList()
                     else -> { isEnabled = false; onBackPressedDispatcher.onBackPressed() }
@@ -212,14 +216,19 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun startTunnel(p: Profile) {
+        val my = ++attempt
+        connecting = true
         showConnecting(p)
         io.execute {
+            if (attempt != my) return@execute
             val err = runCatching {
                 val cfg = Config.parse(p.conf.byteInputStream())
                 backend.setState(tunnel, Tunnel.State.UP, cfg)
             }.exceptionOrNull()
             if (err != null) {
                 runOnUiThread {
+                    if (attempt != my) return@runOnUiThread
+                    connecting = false
                     toast(getString(R.string.vpn_error, err.message ?: err.javaClass.simpleName))
                     showList()
                 }
@@ -227,8 +236,10 @@ class MainActivity : AppCompatActivity() {
             }
             // the tunnel is "up" at once, but the first packets pass only after the handshake:
             // wait until the printer page answers (max ~20 s), then open it
-            waitForPage(homeUrl(p))
+            waitForPage(homeUrl(p)) { attempt != my }
             runOnUiThread {
+                if (attempt != my) return@runOnUiThread   // cancelled meanwhile
+                connecting = false
                 connected = true
                 currentProfile = p
                 showWeb(p)
@@ -236,9 +247,9 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun waitForPage(base: String) {
+    private fun waitForPage(base: String, cancelled: () -> Boolean) {
         val end = System.currentTimeMillis() + 20_000
-        while (System.currentTimeMillis() < end) {
+        while (System.currentTimeMillis() < end && !cancelled()) {
             val ok = runCatching {
                 val c = URL(base + "api/me").openConnection() as HttpURLConnection
                 c.connectTimeout = 1500
@@ -265,9 +276,21 @@ class MainActivity : AppCompatActivity() {
         col.addView(TextView(this).apply {
             text = getString(R.string.connecting, p.name)
             setTextColor(txt); textSize = 16f; gravity = Gravity.CENTER
-            setPadding(dp(24), dp(16), dp(24), 0)
+            setPadding(dp(24), dp(16), dp(24), dp(20))
         })
+        col.addView(button(getString(R.string.cancel)) { cancelConnect() }.apply { setPadding(dp(32), 0, dp(32), 0) },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(52)))
         root.addView(col, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+    }
+
+    /** stop a connection attempt (printer off, wrong network...): VPN down, back to the list */
+    private fun cancelConnect() {
+        attempt++
+        connecting = false
+        connected = false
+        currentProfile = null
+        showList()
+        io.execute { runCatching { backend.setState(tunnel, Tunnel.State.DOWN, null) } }
     }
 
     private fun disconnect() {
